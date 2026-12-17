@@ -20,15 +20,8 @@ export async function GET(): Promise<Response> {
   return handleRoute(async () => {
     const repository = getRepository();
     const user = await getSessionUser(repository);
-    if (!user) {
-      throw new AppError(
-        "UNAUTHENTICATED",
-        401,
-        "No active session. Select a demo identity to continue.",
-      );
-    }
     return ok({
-      user,
+      user: user ?? null,
       storage: isPersistentStorageConfigured() ? "postgres" : "memory",
     });
   });
