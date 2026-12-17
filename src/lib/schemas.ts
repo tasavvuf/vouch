@@ -58,7 +58,20 @@ export const transitionRequestSchema = z
     }),
     note: noteField,
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (
+      value.note !== undefined &&
+      value.to !== "Approved" &&
+      value.to !== "Rejected"
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["note"],
+        message: "A note is only accepted when approving or rejecting a request.",
+      });
+    }
+  });
 
 export const listRequestsQuerySchema = z
   .object({
