@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import { CommandPalette } from "@/components/workspace/command-palette";
 import { IdentitySwitcher } from "@/components/workspace/identity-switcher";
 import { RequestDetailSheet } from "@/components/workspace/request-detail-sheet";
 import { RequestDialog } from "@/components/workspace/request-dialog";
@@ -316,6 +317,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <RequestDialog />
       <RequestDetailSheet />
+      <CommandPalette />
     </div>
   );
 }
