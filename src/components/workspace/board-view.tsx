@@ -294,7 +294,7 @@ export function BoardView() {
 
   return (
     <div className="flex min-h-[calc(100dvh-4rem)] flex-col lg:h-[calc(100dvh-4rem)] lg:min-h-0">
-      <div className="px-5 pt-7 pb-5 sm:px-8 lg:px-8">
+      <div className="px-5 pt-7 pb-5 sm:px-8 lg:px-6">
         <PageHeader
           eyebrow="Board"
           title={isReviewer ? "Review board" : "My board"}
@@ -320,7 +320,7 @@ export function BoardView() {
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 sm:px-8 lg:px-8">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 sm:px-8 lg:px-6">
         <DndContext
           sensors={sensors}
           collisionDetection={collisionDetection}
@@ -431,7 +431,7 @@ function BoardLane({
       aria-label={`${status} column`}
       data-lane={status}
       className={cn(
-        "relative flex min-h-[440px] min-w-[248px] flex-1 basis-0 flex-col overflow-hidden rounded-[18px] border bg-[#0c0e10]/80 transition-[border-color,background-color,opacity,box-shadow] duration-200 lg:min-h-0",
+        "relative flex min-h-[440px] min-w-[220px] flex-1 basis-0 flex-col overflow-hidden rounded-[18px] border bg-[#0c0e10]/80 transition-[border-color,background-color,opacity,box-shadow] duration-200 lg:min-h-0",
         !isDragging && "border-line",
         isDragging && !isValidTarget && !isInvalid && "border-line-strong",
         isValidTarget &&
@@ -703,7 +703,7 @@ function BoardSkeleton() {
         {LANES.map((status) => (
           <div
             key={status}
-            className="min-w-[248px] flex-1 basis-0 rounded-[18px] border border-line bg-[#0c0e10]/80 p-3"
+            className="min-w-[220px] flex-1 basis-0 rounded-[18px] border border-line bg-[#0c0e10]/80 p-3"
           >
             <div className="flex items-center gap-2 pb-3">
               <Skeleton className="size-4 rounded-full" />
