@@ -83,9 +83,8 @@ export function greetingForHour(hour: number): string {
 }
 
 export function shortRequestId(id: string): string {
-  if (!id.startsWith("req_")) return id;
-  const rest = id.slice(4);
-  return rest.length > 14 ? `req_${rest.slice(0, 8)}` : id;
+  if (id.length <= 22) return id;
+  return `${id.slice(0, 12)}…`;
 }
 
 export function clampText(text: string, max: number): string {

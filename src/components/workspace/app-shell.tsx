@@ -18,6 +18,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { IdentitySwitcher } from "@/components/workspace/identity-switcher";
+import { RequestDetailSheet } from "@/components/workspace/request-detail-sheet";
 import { RequestDialog } from "@/components/workspace/request-dialog";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { cn } from "@/lib/utils";
@@ -314,6 +315,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <RequestDialog />
+      <RequestDetailSheet />
     </div>
   );
 }
