@@ -18,6 +18,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { IdentitySwitcher } from "@/components/workspace/identity-switcher";
+import { RequestDialog } from "@/components/workspace/request-dialog";
 import { useWorkspace } from "@/components/workspace/workspace-provider";
 import { cn } from "@/lib/utils";
 
@@ -290,7 +291,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Dialog.Overlay className="overlay-motion fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] lg:hidden" />
           <Dialog.Content
             aria-describedby={undefined}
-            className="drawer-left-motion fixed inset-y-0 left-0 z-50 w-[300px] max-w-[86vw] border-r border-line-strong bg-[#0b0c0e] shadow-[24px_0_80px_rgba(0,0,0,0.55)] focus:outline-none lg:hidden"
+            className="drawer-left-motion fixed inset-y-0 left-0 z-[55] w-[300px] max-w-[86vw] border-r border-line-strong bg-[#0b0c0e] shadow-[24px_0_80px_rgba(0,0,0,0.55)] focus:outline-none lg:hidden"
           >
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
             <Dialog.Close asChild>
@@ -311,6 +312,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Topbar onOpenMenu={() => setMobileOpen(true)} />
         <main className="relative min-h-[calc(100vh-4rem)]">{children}</main>
       </div>
+
+      <RequestDialog />
     </div>
   );
 }
