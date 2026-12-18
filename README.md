@@ -62,18 +62,32 @@ The shell, identity switcher, and all views are responsive.
 
 ---
 
-## Quick start
+## Setup
+
+### Quick start
 
 Requirements: Node.js 20.9 or newer (developed on Node 24) and npm.
 
 ```bash
+git clone https://github.com/tasavvuf/vouch.git
+cd vouch
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No environment variables, database, or extra services are needed. Data lives in memory and resets when the server restarts.
+Open [http://localhost:3000](http://localhost:3000). No environment variables, database, or extra services are needed. Data lives in the seeded in-memory store and resets when the server restarts. On the first visit the app starts a session as Maya Chen (Creator).
 
-To use persistent storage locally, copy `.env.example` to `.env.local`, set `DATABASE_URL`, and run `npm run db:setup` (see [Persistence](#persistence)).
+To check the project before running it:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+```
+
+### Optional: local Postgres persistence
+
+To use persistent storage locally, copy `.env.example` to `.env.local`, set `DATABASE_URL` to a Neon Postgres connection string, and run `npm run db:setup` (see [Persistence](#persistence)). `.env.local` is ignored by git; only `.env.example` is committed.
 
 ### Scripts
 
@@ -85,6 +99,7 @@ To use persistent storage locally, copy `.env.example` to `.env.local`, set `DAT
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, strict, no emit |
 | `npm test` | Vitest suite (65 tests) |
+| `npm run test:watch` | Vitest in watch mode |
 | `npm run db:setup` | Apply `db/schema.sql` and seed a Postgres database |
 
 ---
@@ -285,14 +300,28 @@ Schema highlights in `db/schema.sql`:
 
 ## Assumptions and design decisions
 
-### Product assumptions
+### Assumptions
 
 - **Single workspace, three demo identities.** The brief focuses on role and workflow enforcement, so Vouch ships with a demo identity switcher rather than a full account system. The session module is the seam where a real identity provider would plug in.
 - **Creators see only their own requests; Reviewers see everything.** Reviewers can read drafts so they have full workspace visibility, but they cannot act on drafts — only submitted requests can be approved or rejected.
 - **Approved, Rejected, and Cancelled are final.** Cancelling is allowed from `Draft` or `Submitted` and nothing else. Re-submitting or reopening terminal requests is intentionally out of scope.
 - **Draft editing and review notes are useful extensions.** The brief requires creating and submitting requests; editing drafts before submission and leaving an optional note with an approval or rejection make the review loop more realistic without complicating the state machine.
 - **"Save and submit" is a convenience, not a new state.** The dialog creates the draft (`POST /api/requests`) and immediately transitions it to `Submitted` (`POST /api/requests/:id/transition`). Both calls are validated normally.
+- **One review note per decision.** A note is optional, plain text, stored only with `Approved` or `Rejected`, and cannot be edited later because decisions are final.
 - **No AI copy, emojis, or decorative noise.** Interface copy is plain and functional; status is communicated with labels, icons, and restrained color.
+
+### Design decisions
+
+- **Repository boundary with two interchangeable adapters.** `RequestService` depends on the `VouchRepository` interface, never on a database client. The app uses the in-memory adapter by default and switches to the Neon Postgres adapter automatically when `DATABASE_URL` is present, so local runs need zero setup while deployments persist data.
+- **Server is the single source of truth.** Every payload is re-validated with strict Zod schemas and every role, ownership, and transition rule is enforced in `RequestService`/`workflow.ts`. The client calls the same `getAllowedTargets` helper only to decide which affordances to render; it never grants permissions.
+- **One workflow graph shared by API and UI.** `ALLOWED_TRANSITIONS` and `TRANSITION_RULES` in `src/lib/workflow.ts` define every status edge and who may traverse it. Invalid transitions return `409 INVALID_TRANSITION`; wrong role or ownership returns `403 FORBIDDEN`. Role checks run before state checks so users get the more specific error.
+- **Typed errors and consistent envelopes.** Route handlers are thin: parse JSON, validate, authenticate, call the service, serialize. Services raise `AppError` with a stable code and HTTP status, yielding `{ data }` on success and `{ error: { code, message, details? } }` on failure with `400/401/403/404/409/500` mapped as documented in [API](#api).
+- **Signed demo cookie, database-loaded identity.** The `vouch_session` cookie is `HttpOnly`, `SameSite=Lax`, `Secure` in production, and HMAC-SHA256 signed. It carries only a user id; the server loads the role and ownership from storage on every request. `SESSION_SECRET` is required in production (a local fallback exists only for development).
+- **Optimistic UI with rollback.** TanStack Query mutations (board drops, review decisions, draft edits) update the cached list immediately and roll back to the previous snapshot if the server rejects them. Mutations invalidate and refetch on settle so the client always converges to server state.
+- **Board interaction.** `@dnd-kit/core` with a pointer distance threshold plus a keyboard sensor and live-region announcements. A dedicated drag handle keeps card bodies as normal buttons, valid lanes highlight and invalid lanes dim, and the drop is rejected client-side with the same message the API would return if the move is illegal.
+- **Command palette with strict filtering.** `cmdk` in a Radix dialog, using a token-substring filter instead of the default fuzzy scorer so every search term must actually appear in the item's title, description, ID, status, or creator.
+- **In-memory default for local evaluation.** No external services, migrations, or seed commands are required to try the app. Concurrent-safe writes are still enforced in the Postgres adapter with conditional `UPDATE ... WHERE id = $1 AND status = $2`.
+- **Visual system and dependencies.** Near-black warm palette, charcoal surfaces, ivory text, and a restrained chartreuse accent; Instrument Serif for display headings, Instrument Sans for interface text, JetBrains Mono for labels and counters. UI primitives come from Radix, icons from Lucide, toasts from Sonner, and motion from Motion.
 
 ### Architecture
 
@@ -363,6 +392,16 @@ The suite covers:
 
 Vercel is the recommended host; the app is a standard Next.js build with no background workers or extra services.
 
+### Deployed instance
+
+The live app at [https://vouch-beta-rose.vercel.app](https://vouch-beta-rose.vercel.app) runs on Vercel (project `vouch` under the `itz-dev-tasavvufs-projects` team) backed by Neon Postgres (`aws-ap-southeast-2`):
+
+- The Vercel project is connected to `github.com/tasavvuf/vouch`, so every push to `main` triggers a production deployment.
+- `DATABASE_URL` and `SESSION_SECRET` are stored as sensitive environment variables for Production and Preview.
+- The database schema and seed data were applied once with `npm run db:setup`; the endpoint reports `"storage": "postgres"`.
+
+### Deploying your own copy
+
 1. Create a Neon Postgres project (or use an existing one) and copy its connection string.
 2. Apply the schema and seed data locally:
 
@@ -373,7 +412,7 @@ Vercel is the recommended host; the app is a standard Next.js build with no back
 3. Set environment variables in Vercel for Production and Preview:
    - `DATABASE_URL` — Neon connection string (pooled endpoint works; `sslmode=require`).
    - `SESSION_SECRET` — a long random string, for example `openssl rand -hex 32`.
-4. Deploy from the repository or with the Vercel CLI. Without `DATABASE_URL`, the deployment still runs using in-memory storage, but data will not persist between serverless instances.
+4. Deploy from the repository or with the Vercel CLI. Without `DATABASE_URL`, the deployment still runs using in-memory storage, but data will not persist between serverless instances; without `SESSION_SECRET` in production, session requests fail until it is set.
 
 Local production check:
 
