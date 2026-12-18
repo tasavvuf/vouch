@@ -6,7 +6,7 @@ Vouch is a focused request review workspace. Creators draft, submit, and track r
 
 Built with Next.js (App Router), TypeScript, Tailwind CSS, and Zod, with an in-memory store for zero-setup local runs and Neon Postgres for persistent deployments.
 
-**Live app:** _added after deployment_
+**Live app:** [https://vouch-beta-rose.vercel.app](https://vouch-beta-rose.vercel.app)
 
 ---
 

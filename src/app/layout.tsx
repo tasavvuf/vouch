@@ -30,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vouch.vercel.app"),
+  metadataBase: new URL("https://vouch-beta-rose.vercel.app"),
   title: {
     default: "Vouch — Requests, properly reviewed",
     template: "%s · Vouch",
